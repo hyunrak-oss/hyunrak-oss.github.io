@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earning Break Uploader — YouTube publishing assistant for our own channels</title>
+<meta name="description" content="Earning Break Uploader is a private publishing tool used by the owner of the Earning break, AI인턴 성장기 and Data Driven Fact Analysis YouTube channels to upload videos and read channel analytics through the YouTube Data API.">
+<meta property="og:title" content="Earning Break Uploader">
+<meta property="og:description" content="Private YouTube publishing assistant for the operator of the Earning break channels.">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#0b0d12;
+    --panel:#12151c;
+    --line:#232833;
+    --text:#eef1f6;
+    --muted:#9aa3b2;
+    --accent:#ffd400;
+    --accent-ink:#1a1600;
+    --max:980px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1100px 520px at 12% -10%, rgba(255,212,0,.10), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(80,120,255,.10), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans KR",sans-serif;
+    letter-spacing:.01em;
+  }
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+  header.site{border-bottom:1px solid var(--line);background:rgba(11,13,18,.72);backdrop-filter:blur(8px);position:sticky;top:0;z-index:5}
+  header.site .wrap{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:-.01em}
+  .mark{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(160deg,#202530,#0e1116);border:1px solid #2b313d}
+  .mark svg{display:block}
+  nav.top{margin-left:auto;display:flex;gap:20px;font-size:14.5px;flex-wrap:wrap}
+  nav.top a{color:var(--muted)}
+  nav.top a:hover{color:var(--text)}
+  main{padding:56px 0 8px}
+  h1{font-size:clamp(30px,5vw,44px);line-height:1.15;letter-spacing:-.025em;margin:0 0 14px}
+  h1 .hl{color:var(--accent)}
+  .lede{font-size:18px;color:#c8cfdb;max-width:70ch;margin:0 0 30px}
+  .pillrow{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 40px;padding:0;list-style:none}
+  .pill{border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:13px;padding:7px 12px;border-radius:999px}
+  section{border-top:1px solid var(--line);padding:34px 0}
+  h2{font-size:22px;letter-spacing:-.015em;margin:0 0 14px}
+  h3{font-size:16.5px;margin:26px 0 8px}
+  p{margin:0 0 14px;color:#d3d9e3}
+  .muted{color:var(--muted)}
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:18px 18px}
+  .card h3{margin:0 0 6px;font-size:15.5px}
+  .card p{margin:0;font-size:14.5px;color:var(--muted)}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+  table{border-collapse:collapse;width:100%;min-width:640px;font-size:14.5px}
+  th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase;background:#0f1218}
+  tr:last-child td{border-bottom:none}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;background:#1a1e27;border:1px solid var(--line);padding:2px 6px;border-radius:6px;color:#e9edf5;word-break:break-all}
+  .callout{border-left:3px solid var(--accent);background:rgba(255,212,0,.06);border-radius:0 12px 12px 0;padding:16px 18px;margin:18px 0}
+  .callout p{margin:0;color:#e7e2cd}
+  footer{border-top:1px solid var(--line);margin-top:34px;padding:28px 0 48px;color:var(--muted);font-size:14px}
+  footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+  footer nav{display:flex;gap:18px;flex-wrap:wrap}
+  footer nav a{color:var(--muted)}
+  .btnrow{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 6px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--text);background:var(--panel)}
+  .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .btn:hover{text-decoration:none;transform:translateY(-1px)}
+  .btn{transition:transform .15s ease, background .15s ease}
+  @media (prefers-reduced-motion: reduce){.btn{transition:none}}
+  dl.faq{margin:0}
+  dl.faq dt{font-weight:600;margin:18px 0 4px}
+  dl.faq dd{margin:0;color:var(--muted);font-size:15px}
+  .updated{font-size:13.5px;color:var(--muted);margin:0 0 26px}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="13" width="4" height="8" rx="1" fill="#ffd400"/>
+          <rect x="10" y="8" width="4" height="13" rx="1" fill="#f2f5fa"/>
+          <rect x="17" y="3" width="4" height="18" rx="1" fill="#7f8da3"/>
+        </svg>
+      </span>
+      <span>Earning Break Uploader</span>
+    </div>
+    <nav class="top" aria-label="Primary">
+      <a href="#scopes">Permissions</a>
+      <a href="#data">Data use</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>One private tool that <span class="hl">publishes</span> our own YouTube videos and reads their performance.</h1>
+  <p class="lede">
+    Earning Break Uploader is a personal publishing assistant built and operated by the owner of the
+    <em>Earning break (어닝깨기)</em>, <em>AI Intern Diary (AI인턴 성장기)</em> and <em>Data Driven Fact Analysis</em>
+    YouTube channels. It uploads finished videos with their metadata and subtitles, and reads channel
+    statistics so the owner can review how each video performed. It is not offered as a public service
+    and has no other users.
+  </p>
+  <ul class="pillrow">
+    <li class="pill">Personal use only</li>
+    <li class="pill">YouTube Data API v3</li>
+    <li class="pill">YouTube Analytics API (read-only)</li>
+    <li class="pill">No third-party sharing</li>
+  </ul>
+
+  <div class="btnrow">
+    <a class="btn primary" href="#scopes">What it does with Google data</a>
+    <a class="btn" href="privacy.html">Privacy Policy</a>
+    <a class="btn" href="terms.html">Terms of Service</a>
+  </div>
+
+  <section id="what">
+    <h2>What the application does</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>1. Uploads finished videos</h3>
+        <p>After a video is rendered locally, the tool uploads the video file, title, description, tags, thumbnail and subtitle files to the owner's own channel through the YouTube Data API.</p>
+      </div>
+      <div class="card">
+        <h3>2. Keeps a single source of truth</h3>
+        <p>It reads back the owner's channel and its videos so the internal production board shows what is already published, scheduled or still waiting.</p>
+      </div>
+      <div class="card">
+        <h3>3. Reports performance</h3>
+        <p>It queries the YouTube Analytics API for daily views, watch time, subscribers and per-video statistics, and turns them into a short internal performance review.</p>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:18px">
+      Everything runs on the owner's own computer. The tool is invoked from the command line
+      (<code>yt_upload.py</code>, <code>yt_analytics.py</code>) and stores OAuth refresh tokens in a local file
+      with owner-only file permissions.
+    </p>
+  </section>
+
+  <section id="scopes">
+    <h2>The four Google permissions it requests</h2>
+    <p>Each permission below is requested for one reason only: to work on the owner's own three channels
+      (Earning break, AI Intern Diary, Data Driven Fact Analysis), which the owner created and controls.</p>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Scope</th><th>Why it is needed</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>youtube.upload</code></td>
+            <td>Uploads the owner's finished video files, thumbnails and subtitles to the owner's own channel, with the chosen privacy status or scheduled publish time. Nothing is ever uploaded to anyone else's channel.</td>
+          </tr>
+          <tr>
+            <td><code>youtube.readonly</code></td>
+            <td>Reads the owner's channel profile and the owner's own upload list, so the tool can confirm a video was published and can build the internal production and publishing report.</td>
+          </tr>
+          <tr>
+            <td><code>youtube.force-ssl</code></td>
+            <td>Manages the owner's own video resources that require write access: setting custom thumbnails, attaching subtitle tracks, updating titles and descriptions, and reading the owner's video metadata over HTTPS.</td>
+          </tr>
+          <tr>
+            <td><code>yt-analytics.readonly</code></td>
+            <td>Reads view counts, watch time, subscriber changes and per-video performance for the owner's own channels from the YouTube Analytics API. Read-only; no analytics data is ever modified.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="data">
+    <h2>How Google user data is used and protected</h2>
+    <div class="callout">
+      <p>
+        Earning Break Uploader's use and transfer of information received from Google APIs adheres to the
+        <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>,
+        including the <strong>Limited Use</strong> requirements.
+      </p>
+    </div>
+    <dl class="faq">
+      <dt>Who can use it?</dt>
+      <dd>Only the owner of the channels. The application runs locally with the owner's own Google Account; there is no sign-up and no other end user.</dd>
+      <dt>Is any Google data shared?</dt>
+      <dd>No. Google user data is never sold, rented, transferred or disclosed to any third party, and is never used for advertising, profiling or training machine-learning models.</dd>
+      <dt>Is any human reading the data?</dt>
+      <dd>No. Only the owner reads their own channel statistics, in the owner's own internal reports.</dd>
+      <dt>What is stored, and where?</dt>
+      <dd>OAuth refresh tokens are stored in a local file on the owner's computer. Video files and analytics results stay on that computer. No Google user data is stored on a server operated by anyone else.</dd>
+      <dt>How is access removed?</dt>
+      <dd>Access can be revoked at any time at <a href="https://myaccount.google.com/permissions" rel="noopener">myaccount.google.com/permissions</a>, and the locally stored token file can be deleted. See the <a href="privacy.html">Privacy Policy</a> for details.</dd>
+    </dl>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <p>Questions about this application or about the data it accesses:
+      <a href="mailto:hyunrak@gmail.com">hyunrak@gmail.com</a></p>
+    <p class="muted">Earning Break Uploader is a personal tool, not a commercial product. It is provided as-is for the owner's own channels.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Earning Break Uploader</span>
+    <nav aria-label="Footer">
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="mailto:hyunrak@gmail.com">hyunrak@gmail.com</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
